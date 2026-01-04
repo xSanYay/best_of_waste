@@ -1,0 +1,8 @@
+.venv
+.env
+.env.example
+uploads
+frontend/node_modules
+__pycache__/
+*.pyc
+certificates

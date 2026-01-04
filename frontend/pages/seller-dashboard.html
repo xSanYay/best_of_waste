@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Genesis Bharat - Seller Dashboard">
+    <title>Genesis Bharat - Seller Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../styles/main.css">
+</head>
+
+<body>
+    <!-- Header Removed -->
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="page-header fade-in">
+            <h1>🌿 <span data-i18n="greenWarrior">Green Warrior</span></h1>
+            <p id="user-greeting">Welcome back!</p>
+        </div>
+
+        <!-- Scan Section (Moved to Top) -->
+        <div class="card fade-in"
+            style="margin-bottom: var(--spacing-lg); background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); text-align: center; color: white;">
+            <div style="font-size: 1.1rem; margin-bottom: var(--spacing-sm); opacity: 0.9;" data-i18n="scanScrap">Ready
+                to recycle?</div>
+            <button class="btn" onclick="openScanner()"
+                style="background: white; color: var(--primary); font-weight: 700; width: 100%; max-width: 200px; padding: 12px 24px;">
+                📷 Scan Scrap Now
+            </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value" id="total-weight">0</div>
+                <div class="stat-label" data-i18n="totalWeightSold">Total Weight Sold</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value gold" id="total-revenue">₹0</div>
+                <div class="stat-label" data-i18n="totalRevenue">Total Revenue</div>
+            </div>
+        </div>
+
+        <!-- Green Wallet Card -->
+        <div class="card green-wallet fade-in" style="margin-top: var(--spacing-lg);">
+            <div class="card-header">
+                <span class="card-title">🌿 <span data-i18n="greenWallet">Green Wallet</span></span>
+                <span class="wallet-badge">✓ Verified</span>
+            </div>
+            <div class="wallet-balance" id="carbon-credits">0 kg CO₂</div>
+            <div class="wallet-label" data-i18n="carbonCredits">Carbon Credits Saved</div>
+
+            <div class="impact-grid" style="margin-top: var(--spacing-md);">
+                <div class="impact-item">
+                    <div class="icon">💧</div>
+                    <div class="value" id="water-saved">0 L</div>
+                    <div class="label">Water Saved</div>
+                </div>
+                <div class="impact-item">
+                    <div class="icon">🌳</div>
+                    <div class="value" id="trees-saved">0</div>
+                    <div class="label">Trees Equivalent</div>
+                </div>
+                <div class="impact-item">
+                    <div class="icon">⚡</div>
+                    <div class="value" id="energy-saved">0 kWh</div>
+                    <div class="label">Energy Saved</div>
+                </div>
+                <!-- Driving Avoided Removed -->
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card fade-in" style="margin-top: var(--spacing-lg);">
+            <div class="card-header">
+                <span class="card-title">📋 Digital Khata</span>
+                <a href="#" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.875rem;">View All</a>
+            </div>
+
+            <div class="transaction-list" id="transaction-list">
+                <!-- Demo transactions will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Certificate Option (Moved to Bottom) -->
+        <button class="btn btn-secondary"
+            style="width: 100%; margin: var(--spacing-lg) 0; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-primary);"
+            onclick="viewCertificate()">
+            📜 View Green Certificate
+        </button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="seller-dashboard.html" class="nav-item active">
+            <span class="icon">🏠</span>
+            <span data-i18n="dashboard">Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" onclick="openScanner()">
+            <span class="icon">📷</span>
+            <span data-i18n="scanScrap">Scan</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="icon">📊</span>
+            <span data-i18n="history">History</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="icon">⚙️</span>
+            <span data-i18n="settings">Settings</span>
+        </a>
+    </nav>
+
+    <!-- Scan Modal (Fix Scroll) -->
+    <div id="scan-modal"
+        style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 1000; overflow-y: auto;">
+        <div style="padding: var(--spacing-lg); max-width: 500px; margin: 0 auto; min-height: 100vh;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                <h2 style="color: var(--primary);">📷 Scan Scrap</h2>
+                <button onclick="closeScanner()"
+                    style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">✕</button>
+            </div>
+
+            <div class="card" style="margin-bottom: var(--spacing-md);">
+                <div id="camera-preview"
+                    style="width: 100%; height: 250px; background: var(--bg-glass); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--spacing-md); overflow: hidden;">
+                    <video id="video-preview"
+                        style="width: 100%; height: 100%; object-fit: cover; display: none;"></video>
+                    <span id="camera-placeholder" style="color: var(--text-muted);">📷 Camera preview</span>
+                </div>
+
+                <input type="file" id="image-input" accept="image/*" capture="environment" style="display: none;">
+
+                <div style="display: flex; gap: var(--spacing-sm);">
+                    <button class="btn btn-primary" style="flex: 1;"
+                        onclick="document.getElementById('image-input').click()">
+                        📁 Upload
+                    </button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="startCamera()">
+                        📷 Camera
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Weight (kg)</label>
+                <input type="number" id="weight-input" class="form-input" placeholder="Enter weight in kg" step="0.1"
+                    min="0.1">
+            </div>
+
+            <button class="btn btn-primary btn-large" style="width: 100%;" onclick="analyzeScrap()" id="analyze-btn">
+                🔍 Analyze with AI
+            </button>
+        </div>
+
+        <!-- Analysis Result -->
+        <div id="analysis-result" style="display: none; padding: var(--spacing-lg); max-width: 500px; margin: 0 auto;">
+            <!-- Will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div id="certificate-modal"
+        style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 2000; overflow-y: auto;">
+        <div
+            style="padding: var(--spacing-lg); max-width: 600px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                <h2 style="color: var(--primary);">📜 Green Trust Certificate</h2>
+                <button onclick="closeCertificate()"
+                    style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">✕</button>
+            </div>
+
+            <div class="certificate-container"
+                style="background: white; padding: 40px; border-radius: 12px; text-align: center; color: #1a1a1a; position: relative; overflow: hidden;">
+                <!-- Decorative Border -->
+                <div
+                    style="position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 2px solid var(--primary); border-radius: 8px; pointer-events: none;">
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <span style="font-size: 3rem;">🌿</span>
+                </div>
+
+                <!-- Listing Image Placeholder -->
+                <img id="cert-scrap-image"
+                    style="display:none; width: 100%; border-radius: 8px; margin-bottom: 20px; object-fit: cover; max-height: 200px;" />
+
+                <h1 style="color: var(--primary); margin-bottom: 10px; font-family: serif;">Certificate of Achievement
+                </h1>
+                <p style="text-transform: uppercase; letter-spacing: 2px; color: #666; font-size: 0.9rem;">Presented To
+                </p>
+
+                <h2 style="margin: 20px 0; font-size: 2rem; color: #2c3e50;" id="cert-user-name">Green Warrior</h2>
+
+                <p style="margin-bottom: 30px; line-height: 1.6;">
+                    For outstanding contribution towards environmental sustainability by recycling
+                    <strong style="color: var(--primary);" id="cert-weight">0 kg</strong> of waste and preventing
+                    <strong style="color: var(--primary);" id="cert-carbon">0 kg</strong> of CO₂ emissions.
+                </p>
+
+                <div class="impact-grid"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; text-align: left;">
+                    <div style="background: #f0fdf4; padding: 15px; border-radius: 8px;">
+                        <small style="color: #666;">Water Saved</small>
+                        <div style="color: var(--primary); font-weight: bold; font-size: 1.2rem;" id="cert-water">0 L
+                        </div>
+                    </div>
+                    <div style="background: #f0fdf4; padding: 15px; border-radius: 8px;">
+                        <small style="color: #666;">Trees Saved</small>
+                        <div style="color: var(--primary); font-weight: bold; font-size: 1.2rem;" id="cert-trees">0
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    style="border-top: 1px solid #eee; padding-top: 20px; display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div style="text-align: left;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=GenesisBharatVerified"
+                            alt="QR" style="mix-blend-mode: multiply;">
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-family: cursive; font-size: 1.2rem; color: #444;">Genesis Bharat</div>
+                        <small style="color: #999;">Verified By</small>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top: var(--spacing-lg); width: 100%;"
+                onclick="downloadCertificate()">
+                📥 Download Certificate
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/camera.js"></script>
+    <script>
+        // Demo data - in production, fetch from API
+        const demoData = {
+            totalWeight: 1250,
+            totalRevenue: 45000,
+            carbonCredits: 2100,
+            waterSaved: 28000,
+            treesSaved: 21,
+            energySaved: 4500,
+            zabaanScore: 8.5,
+            transactions: [
+                { material: 'Cardboard', weight: 50, amount: 500, carbon: 75, date: 'Today' },
+                { material: 'Copper Wire', weight: 5, amount: 2250, carbon: 20, date: 'Yesterday' },
+                { material: 'Mixed Plastic', weight: 30, amount: 450, carbon: 60, date: '2 days ago' },
+                { material: 'Iron Scrap', weight: 100, amount: 2800, carbon: 180, date: '3 days ago' }
+            ]
+        };
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply translations
+            if (window.GenesisApp) {
+                window.GenesisApp.applyTranslations();
+            }
+
+            // Load demo data
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            // Update stats
+            document.getElementById('total-weight').textContent =
+                window.GenesisApp?.formatWeight(demoData.totalWeight) || `${demoData.totalWeight} kg`;
+            document.getElementById('total-revenue').textContent =
+                window.GenesisApp?.formatCurrency(demoData.totalRevenue) || `₹${demoData.totalRevenue}`;
+            document.getElementById('carbon-credits').textContent = `${demoData.carbonCredits} kg CO₂`;
+            // document.getElementById('zabaan-score').textContent = demoData.zabaanScore; // Header is removed
+
+            // Impact metrics
+            document.getElementById('water-saved').textContent = `${(demoData.waterSaved / 1000).toFixed(1)}K L`;
+            document.getElementById('trees-saved').textContent = demoData.treesSaved;
+            document.getElementById('energy-saved').textContent = `${demoData.energySaved} kWh`;
+            // document.getElementById('km-saved').textContent = `${Math.round(demoData.carbonCredits / 0.21)} km`;
+
+            // Load transactions
+            const transactionList = document.getElementById('transaction-list');
+            transactionList.innerHTML = demoData.transactions.map(tx => `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">${getMaterialIcon(tx.material)}</div>
+                        <div class="transaction-details">
+                            <h4>${tx.material}</h4>
+                            <span>${tx.weight} kg • ${tx.date}</span>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">
+                        <div class="amount">₹${tx.amount}</div>
+                        <div class="carbon">🌿 ${tx.carbon} kg CO₂</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getMaterialIcon(material) {
+            const icons = {
+                'Cardboard': '📦',
+                'Copper Wire': '🔌',
+                'Mixed Plastic': '♳',
+                'Iron Scrap': '🔩',
+                'Paper': '📄',
+                'Aluminium': '🥫',
+                'Glass': '🫙'
+            };
+            return icons[material] || '♻️';
+        }
+
+        function openScanner() {
+            document.getElementById('scan-modal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeScanner() {
+            document.getElementById('scan-modal').style.display = 'none';
+            document.getElementById('analysis-result').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            stopCamera();
+        }
+
+        // Certificate Functions
+        let currentCertificateData = null; // To store data for the certificate modal
+
+        function viewCertificate(data = null) {
+            // Use provided data or fall back to demoData totals
+            const certData = data || demoData;
+
+            document.getElementById('cert-weight').textContent = `${certData.totalWeight || 0} kg`;
+            document.getElementById('cert-carbon').textContent = `${certData.carbonCredits || 0} kg`;
+            document.getElementById('cert-water').textContent = `${(certData.waterSaved || 0).toLocaleString()} L`;
+            document.getElementById('cert-trees').textContent = `${certData.treesSaved || 0}`;
+
+            document.getElementById('certificate-modal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCertificate() {
+            document.getElementById('certificate-modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function downloadCertificate() {
+            const element = document.querySelector('.certificate-container');
+            const opt = {
+                margin: 10,
+                filename: 'GreenTrust_Certificate.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Show toast or loading
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = 'Creating PDF...';
+            btn.disabled = true;
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerText = originalText;
+                btn.disabled = false;
+                alert('Certificate PDF downloaded! 📥');
+            });
+        }
+
+        let selectedImage = null;
+
+        // Handle file selection
+        document.getElementById('image-input').addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) {
+                selectedImage = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    document.getElementById('camera-placeholder').style.display = 'none';
+                    const preview = document.getElementById('camera-preview');
+                    preview.style.backgroundImage = `url(${event.target.result})`;
+                    preview.style.backgroundSize = 'cover';
+                    preview.style.backgroundPosition = 'center';
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        let currentLocation = null;
+
+        async function analyzeScrap() {
+            const weight = parseFloat(document.getElementById('weight-input').value);
+
+            if (!weight || weight <= 0) {
+                alert('Please enter weight');
+                return;
+            }
+
+            const btn = document.getElementById('analyze-btn');
+            btn.innerHTML = '<span class="spinner" style="width: 20px; height: 20px; border-width: 2px;"></span> Analyzing...';
+            btn.disabled = true;
+
+            try {
+                // Autodetect Location
+                try {
+                    currentLocation = await window.GenesisApp.getUserLocation();
+                } catch (e) {
+                    console.warn("Location access denied or failed", e);
+                }
+
+                let result;
+
+                if (selectedImage && window.GenesisApp) {
+                    // Real API call with Location
+                    result = await window.GenesisApp.analyzeScrap(
+                        selectedImage,
+                        weight,
+                        currentLocation?.latitude,
+                        currentLocation?.longitude
+                    );
+                } else {
+                    // Demo result fallback
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    result = {
+                        material_type: 'cardboard',
+                        material_name: 'Mixed Cardboard',
+                        quality_grade: 7,
+                        ai_confidence: 0.92,
+                        price_per_kg: 10,
+                        total_price: weight * 10,
+                        carbon_footprint_kg: weight * 1.5,
+                        water_saved_liters: weight * 22,
+                        trees_equivalent: weight * 0.014,
+                        energy_saved_kwh: weight * 3.5,
+                        impact_summary: `🌍 ${(weight * 1.5).toFixed(1)} kg CO₂ saved`
+                    };
+                }
+
+                showAnalysisResult(result);
+
+            } catch (error) {
+                console.error('Analysis failed:', error);
+                alert('Analysis failed. Please try again.');
+            } finally {
+                btn.innerHTML = '🔍 Analyze with AI';
+                btn.disabled = false;
+            }
+        }
+
+        // ... showAnalysisResult ...
+
+        async function createListing() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = "Creating...";
+
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                const weight = parseFloat(document.getElementById('weight-input').value);
+
+                if (selectedImage && window.GenesisApp && user) {
+                    await window.GenesisApp.createListing(
+                        selectedImage,
+                        weight,
+                        user.id,
+                        currentLocation?.latitude,
+                        currentLocation?.longitude
+                    );
+                    window.GenesisApp.showToast('Listing created successfully! 🎉');
+                } else {
+                    alert('Listing created (Demo)!');
+                }
+
+                closeScanner();
+                // Refresh dashboard data
+                loadDashboardData(); // In real app, re-fetch
+
+            } catch (e) {
+                console.error("Create listing failed", e);
+                alert("Failed to create listing: " + e.message);
+                btn.disabled = false;
+                btn.innerHTML = "✅ Create Listing";
+            }
+        }
+    </script>
+</body>
+
+</html>

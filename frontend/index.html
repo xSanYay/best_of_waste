@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Genesis Bharat - AI-Powered Scrap Marketplace for India's Circular Economy">
+    <title>Genesis Bharat - भारत का Green Mandi</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles/main.css">
+
+    <style>
+        /* Welcome Screen Specific Styles */
+        .welcome-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-screen::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(46, 204, 113, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(26, 188, 156, 0.08) 0%, transparent 50%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+        }
+
+        .brand-logo {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .brand-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2ecc71 0%, #1abc9c 50%, #27ae60 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .brand-tagline {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .language-prompt {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            font-size: 1.125rem;
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        @media (max-width: 480px) {
+            .language-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .language-btn {
+            padding: var(--spacing-md);
+            min-height: 100px;
+        }
+
+        .language-btn .script {
+            font-size: 1.75rem;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: var(--spacing-lg);
+        }
+
+        .footer-text .highlight {
+            color: var(--primary);
+        }
+
+        /* Decorative elements */
+        .leaf-1,
+        .leaf-2,
+        .leaf-3 {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .leaf-1 {
+            top: 10%;
+            left: 5%;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .leaf-2 {
+            top: 30%;
+            right: 8%;
+            animation: float 5s ease-in-out infinite 1s;
+        }
+
+        .leaf-3 {
+            bottom: 20%;
+            left: 10%;
+            animation: float 4.5s ease-in-out infinite 0.5s;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Decorative leaves -->
+    <div class="leaf-1">🌿</div>
+    <div class="leaf-2">🍃</div>
+    <div class="leaf-3">🌱</div>
+
+    <div class="welcome-screen">
+        <div class="welcome-content fade-in">
+            <div class="brand-logo">♻️</div>
+            <h1 class="brand-name">Genesis Bharat</h1>
+            <p class="brand-tagline">India's First AI-Powered Green Mandi</p>
+
+            <p class="language-prompt">अपनी भाषा चुनें / Select Your Language</p>
+
+            <div class="language-grid" id="language-grid">
+                <button class="language-btn" data-lang="kn" onclick="selectLanguage('kn')">
+                    <span class="script">ಕನ್ನಡ</span>
+                    <span class="name">Kannada</span>
+                </button>
+                <button class="language-btn" data-lang="hi" onclick="selectLanguage('hi')">
+                    <span class="script">हिंदी</span>
+                    <span class="name">Hindi</span>
+                </button>
+                <button class="language-btn" data-lang="ta" onclick="selectLanguage('ta')">
+                    <span class="script">தமிழ்</span>
+                    <span class="name">Tamil</span>
+                </button>
+                <button class="language-btn" data-lang="ml" onclick="selectLanguage('ml')">
+                    <span class="script">മലയാളം</span>
+                    <span class="name">Malayalam</span>
+                </button>
+                <button class="language-btn" data-lang="mr" onclick="selectLanguage('mr')">
+                    <span class="script">मराठी</span>
+                    <span class="name">Marathi</span>
+                </button>
+                <button class="language-btn" data-lang="te" onclick="selectLanguage('te')">
+                    <span class="script">తెలుగు</span>
+                    <span class="name">Telugu</span>
+                </button>
+                <button class="language-btn" data-lang="en" onclick="selectLanguage('en')">
+                    <span class="script">English</span>
+                    <span class="name">English</span>
+                </button>
+            </div>
+
+            <p class="footer-text">
+                🌍 Powering India's <span class="highlight">Circular Economy</span>
+            </p>
+        </div>
+
+        <!-- OTP Login Screen (Hidden by default) -->
+        <div id="login-screen" class="welcome-content fade-in" style="display: none;">
+            <div class="brand-logo">📱</div>
+            <h2 class="brand-name" style="font-size: 1.8rem;" id="login-title">Login</h2>
+            <p class="brand-tagline" id="login-subtitle">Enter your mobile number</p>
+
+            <div style="max-width: 320px; margin: 0 auto; text-align: left;">
+                <div class="form-group">
+                    <label class="form-label" style="color: var(--primary);" id="phone-label">Phone Number</label>
+                    <div style="display: flex; gap: 8px;">
+                        <span
+                            style="padding: 12px; background: var(--bg-glass); border: 1px solid rgba(46,204,113,0.3); border-radius: var(--radius-md); color: white;">+91</span>
+                        <input type="tel" id="phone-number" class="form-input" placeholder="9876543210"
+                            pattern="[0-9]{10}">
+                    </div>
+                </div>
+
+                <div id="otp-group" class="form-group" style="display: none;">
+                    <label class="form-label" style="color: var(--primary);" id="otp-label">Enter OTP</label>
+                    <input type="text" id="otp-input" class="form-input" placeholder="123456" maxlength="6"
+                        style="letter-spacing: 4px; text-align: center;">
+                </div>
+
+                <div id="recaptcha-container"></div>
+
+                <button id="get-otp-btn" class="btn btn-primary btn-large"
+                    style="width: 100%; margin-top: var(--spacing-sm);" onclick="handleLoginFlow()">
+                    <span id="btn-text">Get OTP</span>
+                </button>
+
+            </div>
+
+            <button class="btn btn-secondary"
+                style="margin-top: var(--spacing-lg); padding: 8px 16px; font-size: 0.8rem;" onclick="backToLanguage()">
+                <span id="back-btn-text">← Back</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+
+    <script src="js/firebase-init.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Check if language already selected
+        const savedLang = localStorage.getItem('genesis_language');
+        /*
+        if (savedLang) {
+            // Check auth state
+            window.location.href = 'pages/seller-dashboard.html';
+        }
+        */
+
+        // Login screen translations
+        const LOGIN_TRANSLATIONS = {
+            kn: { title: 'ಲಾಗಿನ್', subtitle: 'ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ', phone: 'ಫೋನ್ ನಂಬರ್', otp: 'OTP ನಮೂದಿಸಿ', getOtp: 'OTP ಪಡೆಯಿರಿ', back: '← ಹಿಂದೆ' },
+            hi: { title: 'लॉग इन', subtitle: 'अपना मोबाइल नंबर दर्ज करें', phone: 'फ़ोन नंबर', otp: 'OTP दर्ज करें', getOtp: 'OTP प्राप्त करें', back: '← पीछे' },
+            ta: { title: 'உள்நுழை', subtitle: 'உங்கள் மொபைல் எண்ணை உள்ளிடவும்', phone: 'தொலைபேசி எண்', otp: 'OTP உள்ளிடவும்', getOtp: 'OTP பெறுங்கள்', back: '← பின்செல்' },
+            ml: { title: 'ലോഗിൻ', subtitle: 'നിങ്ങളുടെ മൊബൈൽ നമ്പർ നൽകുക', phone: 'ഫോൺ നമ്പർ', otp: 'OTP നൽകുക', getOtp: 'OTP നേടുക', back: '← തിരികെ' },
+            mr: { title: 'लॉग इन', subtitle: 'तुमचा मोबाइल नंबर प्रविष्ट करा', phone: 'फोन नंबर', otp: 'OTP प्रविष्ट करा', getOtp: 'OTP मिळवा', back: '← मागे' },
+            te: { title: 'లాగిన్', subtitle: 'మీ మొబైల్ నంబర్ ఎంటర్ చేయండి', phone: 'ఫోన్ నంబర్', otp: 'OTP ఎంటర్ చేయండి', getOtp: 'OTP పొందండి', back: '← వెనక్కి' },
+            en: { title: 'Login', subtitle: 'Enter your mobile number', phone: 'Phone Number', otp: 'Enter OTP', getOtp: 'Get OTP', back: '← Back' }
+        };
+
+        function selectLanguage(langCode) {
+            // Save language preference
+            localStorage.setItem('genesis_language', langCode);
+
+            // Visual feedback
+            const btn = document.querySelector(`[data-lang="${langCode}"]`);
+            btn.style.background = 'var(--primary)';
+            btn.style.color = 'var(--bg-dark)';
+            btn.querySelector('.script').style.color = 'var(--bg-dark)';
+
+            // Apply login translations
+            const t = LOGIN_TRANSLATIONS[langCode] || LOGIN_TRANSLATIONS['en'];
+            document.getElementById('login-title').textContent = t.title;
+            document.getElementById('login-subtitle').textContent = t.subtitle;
+            document.getElementById('phone-label').textContent = t.phone;
+            document.getElementById('otp-label').textContent = t.otp;
+            document.getElementById('btn-text').textContent = t.getOtp;
+            document.getElementById('back-btn-text').textContent = t.back;
+
+            // Hide language grid, show login
+            const content = document.querySelector('.welcome-content:not(#login-screen)');
+            content.style.animation = 'fadeOut 0.5s ease forwards';
+
+            setTimeout(() => {
+                content.style.display = 'none';
+                const loginScreen = document.getElementById('login-screen');
+                loginScreen.style.display = 'block';
+                loginScreen.classList.add('fade-in');
+
+                // Initialize Recaptcha
+                initRecaptcha('recaptcha-container');
+            }, 500);
+        }
+
+        function backToLanguage() {
+            document.getElementById('login-screen').style.display = 'none';
+            const content = document.querySelector('.welcome-content:not(#login-screen)');
+            content.style.display = 'block';
+            content.style.animation = 'fadeIn 0.5s ease forwards';
+        }
+
+        let confirmationResult = null;
+
+        async function handleLoginFlow() {
+            const btn = document.getElementById('get-otp-btn');
+            const otpGroup = document.getElementById('otp-group');
+            const phoneInput = document.getElementById('phone-number');
+            const otpInput = document.getElementById('otp-input');
+
+            if (otpGroup.style.display === 'none') {
+                // Send OTP
+                const phoneNumber = '+91' + phoneInput.value;
+                if (phoneNumber.length !== 13) {
+                    alert("Please enter valid 10-digit number");
+                    return;
+                }
+
+                try {
+                    btn.disabled = true;
+                    btn.textContent = "Sending...";
+
+                    confirmationResult = await firebase.auth().signInWithPhoneNumber(phoneNumber, window.recaptchaVerifier);
+
+                    otpGroup.style.display = 'block';
+                    btn.textContent = "Verify & Login";
+                    btn.disabled = false;
+                    phoneInput.disabled = true;
+                    showToast("OTP Sent!", "success");
+                } catch (error) {
+                    console.error("Error sending OTP", error);
+                    alert("Error sending OTP: " + error.message);
+                    btn.disabled = false;
+                    btn.textContent = "Get OTP";
+                    // Reset recaptcha
+                    if (window.recaptchaVerifier) window.recaptchaVerifier.clear();
+                    initRecaptcha('recaptcha-container');
+                }
+            } else {
+                // Verify OTP
+                const code = otpInput.value;
+                if (code.length !== 6) {
+                    alert("Please enter valid 6-digit OTP");
+                    return;
+                }
+
+                try {
+                    btn.disabled = true;
+                    btn.textContent = "Verifying...";
+
+                    const result = await confirmationResult.confirm(code);
+                    const user = result.user;
+                    const idToken = await user.getIdToken();
+
+                    // Verify with backend
+                    const response = await fetch('http://localhost:8000/auth/verify-otp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            phone: user.phoneNumber,
+                            firebase_token: idToken
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    showToast("Login Successful!", "success");
+                    localStorage.setItem('user', JSON.stringify(data));
+
+                    // Redirect
+                    // Redirect
+                    if (!data.name) {
+                        window.location.href = 'pages/onboarding.html';
+                    } else if (data.role === 'buyer') {
+                        window.location.href = 'pages/buyer-dashboard.html';
+                    } else if (data.role === 'admin') {
+                        window.location.href = 'pages/admin-panel.html';
+                    } else {
+                        window.location.href = 'pages/seller-dashboard.html';
+                    }
+
+                } catch (error) {
+                    console.error("Error verifying OTP", error);
+                    alert("Invalid OTP");
+                    btn.disabled = false;
+                    btn.textContent = "Verify & Login";
+                }
+            }
+        }
+
+        async function handleDemoLogin() {
+            const phoneInput = document.getElementById('phone-number');
+            const phoneNumber = '+91' + phoneInput.value;
+
+            if (phoneNumber.length !== 13) {
+                alert("Please enter valid 10-digit number");
+                return;
+            }
+
+            try {
+                const btn = document.getElementById('demo-login-btn');
+                btn.disabled = true;
+                btn.textContent = "Logging in...";
+
+                // Call backend directly with dummy token
+                const response = await fetch('http://localhost:8000/auth/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: phoneNumber,
+                        firebase_token: "demo_token_bypass"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Login failed");
+                }
+
+                showToast("Demo Login Successful!", "success");
+                localStorage.setItem('user', JSON.stringify(data));
+
+                // Redirect
+                setTimeout(() => {
+                    if (!data.name) {
+                        window.location.href = 'pages/onboarding.html';
+                    } else if (data.role === 'buyer') {
+                        window.location.href = 'pages/buyer-dashboard.html';
+                    } else if (data.role === 'admin') {
+                        window.location.href = 'pages/admin-panel.html';
+                    } else {
+                        window.location.href = 'pages/seller-dashboard.html';
+                    }
+                }, 1000);
+
+            } catch (error) {
+                console.error("Demo login error", error);
+                alert("Login Failed: " + error.message);
+                document.getElementById('demo-login-btn').disabled = false;
+                document.getElementById('demo-login-btn').textContent = "⚡ Demo Login (No SMS)";
+            }
+        }
+
+        // Add fadeOut animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                to { opacity: 0; transform: translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>

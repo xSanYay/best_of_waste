@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genesis Bharat - Mandi Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="../styles/main.css">
+    <style>
+        #map {
+            height: 300px;
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: var(--spacing-sm) 0;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            background: var(--bg-glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-chip.active {
+            background: rgba(46, 204, 113, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .listing-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .listing-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .listing-material {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .listing-quality {
+            background: var(--gradient-gold);
+            color: var(--bg-dark);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .listing-meta {
+            display: flex;
+            gap: var(--spacing-md);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .listing-footer {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 8px;
+        }
+
+        .listing-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .listing-carbon {
+            color: var(--primary);
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo"><span class="logo-icon">♻️</span><span>Genesis Bharat</span></div>
+        <a href="seller-dashboard.html" class="btn btn-secondary" style="padding:8px 16px;font-size:0.875rem;">Seller
+            Mode</a>
+    </header>
+
+    <div class="container">
+        <div class="page-header fade-in" style="padding-bottom:var(--spacing-sm);">
+            <h1>🗺️ Mandi Explorer</h1>
+            <p>Find quality scrap near you</p>
+        </div>
+
+        <div class="card" style="text-align:center;margin-bottom:var(--spacing-md);">
+            <p style="color:var(--text-secondary);margin-bottom:4px;">Your Carbon Impact</p>
+            <div style="font-size:2rem;font-weight:700;color:var(--primary);">850 kg CO₂</div>
+            <p style="color:var(--text-muted);font-size:0.875rem;">claimed from purchases</p>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="filter-bar">
+            <button class="filter-chip active" onclick="filter('all')">🔄 All</button>
+            <button class="filter-chip" onclick="filter('cardboard')">📦 Cardboard</button>
+            <button class="filter-chip" onclick="filter('plastic')">♳ Plastic</button>
+            <button class="filter-chip" onclick="filter('metal')">🔩 Metal</button>
+            <button class="filter-chip" onclick="filter('copper')">🔌 Copper</button>
+        </div>
+
+        <h3 style="margin-bottom:var(--spacing-md);">📍 Nearby Listings</h3>
+        <div id="listings"></div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="buyer-dashboard.html" class="nav-item active"><span class="icon">🗺️</span><span>Explore</span></a>
+        <a href="#" class="nav-item"><span class="icon">🛒</span><span>Orders</span></a>
+        <a href="#" class="nav-item"><span class="icon">⚙️</span><span>Settings</span></a>
+    </nav>
+
+    <script src="../js/app.js"></script>
+    <script>
+        let map;
+        let currentFilter = 'all';
+        let currentListings = [];
+        let userLocation = { latitude: 12.9716, longitude: 77.5946 }; // Default: Bangalore
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.GenesisApp) {
+                window.GenesisApp.applyTranslations();
+            }
+
+            // Init Map
+            map = L.map('map').setView([userLocation.latitude, userLocation.longitude], 12);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+
+            // Get Real Location
+            try {
+                const loc = await window.GenesisApp.getUserLocation();
+                userLocation = loc;
+                map.setView([loc.latitude, loc.longitude], 13);
+                L.marker([loc.latitude, loc.longitude]).addTo(map).bindPopup("You are here").openPopup();
+            } catch (e) {
+                console.warn("Location access denied, using default");
+            }
+
+            // Fetch Listings
+            fetchListings();
+        });
+
+        async function fetchListings() {
+            try {
+                // Call search endpoint
+                const listings = await window.GenesisApp.apiCall('/scrap/search', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        latitude: userLocation.latitude,
+                        longitude: userLocation.longitude,
+                        radius_km: 50, // 50km radius
+                        material_type: currentFilter !== 'all' ? currentFilter : null
+                    })
+                });
+
+                currentListings = listings;
+                renderListings(listings);
+
+            } catch (error) {
+                console.error("Failed to fetch listings", error);
+                document.getElementById('listings').innerHTML = '<p style="text-align:center; color:var(--text-secondary);">No active listings found nearby.</p>';
+            }
+        }
+
+        function filter(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            fetchListings(); // Re-fetch with filter
+        }
+
+        function renderListings(data) {
+            // Clear map markers (except user)
+            map.eachLayer((layer) => {
+                if (layer instanceof L.Marker && layer.getPopup() && layer.getPopup().getContent() !== "You are here") {
+                    map.removeLayer(layer);
+                }
+            });
+
+            const container = document.getElementById('listings');
+            if (data.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:20px; color:var(--text-secondary);">No listings found matching your criteria.</p>';
+                return;
+            }
+
+            container.innerHTML = data.map(l => {
+                // Add marker
+                if (l.latitude && l.longitude) {
+                    L.marker([l.latitude, l.longitude]).addTo(map)
+                        .bindPopup(`<b>${l.material_name}</b><br>${l.weight_kg}kg - ₹${Math.round(l.total_price)}`);
+                }
+
+                return `
+                <div class="listing-card fade-in">
+                    <div class="listing-header">
+                        <div>
+                            <div class="listing-material">${l.material_name}</div>
+                            <small style="color:var(--text-muted)">Seller ID: ${l.seller_id.substring(0, 8)}</small>
+                        </div>
+                        <span class="listing-quality">Grade ${l.quality_grade}/10</span>
+                    </div>
+                    <div class="listing-meta">
+                        <span>📦 ${window.GenesisApp.formatWeight(l.weight_kg)}</span>
+                        <span>📍 ${calculateDistance(userLocation.latitude, userLocation.longitude, l.latitude, l.longitude)} km</span>
+                    </div>
+                    ${l.image_url ? `<img src="${window.GenesisApp.API_BASE_URL}${l.image_url}" style="width:100%; height:120px; object-fit:cover; border-radius:8px; margin-top:8px;">` : ''}
+                    <div class="listing-footer">
+                        <div class="listing-price">${window.GenesisApp.formatCurrency(l.total_price)}</div>
+                        <div class="listing-carbon">🌿 ${l.carbon_footprint_kg.toFixed(1)} kg CO₂</div>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="contactSeller('${l.seller_id}')">Contact Seller</button>
+                </div>
+            `}).join('');
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            if (!lat2 || !lon2) return '?';
+            const R = 6371; // km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return (R * c).toFixed(1);
+        }
+
+        function contactSeller(id) {
+            alert('Contacting seller feature coming soon!');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Genesis Bharat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/main.css">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgb(17, 24, 39) 0%, rgb(13, 13, 13) 90.2%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        /* Ambient Background */
+        .ambient-light {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -20%;
+            left: -10%;
+            animation: float 10s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        .ambient-light:nth-child(2) {
+            top: 60%;
+            left: 60%;
+            background: radial-gradient(circle, rgba(26, 188, 156, 0.1) 0%, transparent 70%);
+            animation: float 15s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(30px, 50px);
+            }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #2ecc71 0%, #2bd9d9 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 32px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .custom-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .custom-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(46, 204, 113, 0.2);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 24px 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-4px);
+        }
+
+        .role-card.selected {
+            border-color: var(--primary);
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .role-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: black;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .role-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: block;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+        }
+
+        .role-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .role-desc {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.4;
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .continue-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-light"></div>
+    <div class="ambient-light"></div>
+
+    <div class="glass-card fade-in">
+        <h1>Welcome! 👋</h1>
+        <p class="subtitle">Let's set up your profile to get started.</p>
+
+        <form id="onboarding-form" onsubmit="handleOnboarding(event)">
+            <div class="form-group">
+                <label class="form-label">What should we call you?</label>
+                <input type="text" class="custom-input" id="user-name" placeholder="eg. Green Trader, Sharma Scrap..."
+                    required autocomplete="off">
+            </div>
+
+            <label class="form-label">How will you participate?</label>
+            <div class="role-grid">
+                <div class="role-card selected" onclick="selectRole('seller', this)">
+                    <span class="role-icon">♻️</span>
+                    <div class="role-title">Seller</div>
+                    <div class="role-desc">I have scrap to sell and want the best price</div>
+                </div>
+                <div class="role-card" onclick="selectRole('buyer', this)">
+                    <span class="role-icon">🏭</span>
+                    <div class="role-title">Buyer</div>
+                    <div class="role-desc">I want to buy materials directly from sellers</div>
+                </div>
+            </div>
+            <input type="hidden" id="selected-role" value="seller">
+
+            <button type="submit" class="continue-btn">
+                Continue to Dashboard &rarr;
+            </button>
+        </form>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Initial Check
+        const userStr = localStorage.getItem('user');
+        if (!userStr) {
+            window.location.href = '../';
+        }
+
+        function selectRole(role, element) {
+            document.querySelectorAll('.role-card').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('selected-role').value = role;
+        }
+
+        async function handleOnboarding(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerHTML = 'Saving...';
+            btn.disabled = true;
+
+            const name = document.getElementById('user-name').value;
+            const role = document.getElementById('selected-role').value;
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            try {
+                // Call API to update profile
+                const response = await fetch(`${window.GenesisApp.API_BASE_URL}/auth/profile/${user.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        role: role
+                    })
+                });
+
+                if (!response.ok) throw new Error('Failed to update profile');
+
+                const updatedUser = await response.json();
+
+                // Save updated user to local storage
+                localStorage.setItem('user', JSON.stringify(updatedUser));
+
+                // Redirect based on role
+                if (updatedUser.role === 'buyer') {
+                    window.location.href = 'buyer-dashboard.html';
+                } else {
+                    window.location.href = 'seller-dashboard.html';
+                }
+
+            } catch (error) {
+                console.error('Onboarding failed:', error);
+                alert(`Error: ${error.message}`);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

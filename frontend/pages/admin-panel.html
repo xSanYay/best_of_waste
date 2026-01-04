@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genesis Bharat - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/main.css">
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .admin-stat {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            text-align: center;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .admin-stat .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .admin-stat .label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .admin-stat.warning .value {
+            color: #e74c3c;
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: var(--spacing-sm);
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .flagged-item {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .flagged-item .reason {
+            color: #e74c3c;
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-sm);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .price-input {
+            width: 100px;
+            padding: 8px;
+            background: var(--bg-glass);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            text-align: right;
+        }
+
+        .verify-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--bg-glass);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo"><span class="logo-icon">♻️</span><span>Genesis Bharat</span></div>
+        <span class="badge badge-warning">Admin</span>
+    </header>
+
+    <div class="container">
+        <div class="page-header fade-in">
+            <h1>🛡️ Admin Control Panel</h1>
+            <p>Platform management & monitoring</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="admin-grid fade-in">
+            <div class="admin-stat">
+                <div class="value">1,245</div>
+                <div class="label">Total Users</div>
+            </div>
+            <div class="admin-stat">
+                <div class="value">3,892</div>
+                <div class="label">Active Listings</div>
+            </div>
+            <div class="admin-stat warning">
+                <div class="value">12</div>
+                <div class="label">Flagged Items</div>
+            </div>
+            <div class="admin-stat">
+                <div class="value">45.2T</div>
+                <div class="label">CO₂ Saved</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+            <button class="tab active" onclick="showTab('fraud')">🚨 Fraud Detection</button>
+            <button class="tab" onclick="showTab('prices')">💰 Mandi Prices</button>
+            <button class="tab" onclick="showTab('verify')">✅ Verification</button>
+        </div>
+
+        <!-- Fraud Detection Tab -->
+        <div id="fraud-tab" class="tab-content">
+            <h3 style="margin-bottom:var(--spacing-md);">AI-Flagged Listings</h3>
+            <div class="flagged-item">
+                <div class="reason">⚠️ Stock photo detected</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div><strong>Copper Wire</strong> - 50 kg<br><small>Seller: Unknown Shop</small></div>
+                    <div><button class="btn btn-primary" style="padding:8px 12px;margin-right:8px;">✓
+                            Approve</button><button class="btn btn-secondary" style="padding:8px 12px;">✕
+                            Reject</button></div>
+                </div>
+            </div>
+            <div class="flagged-item">
+                <div class="reason">⚠️ Location mismatch - GPS 50km from claimed address</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div><strong>Iron Scrap</strong> - 200 kg<br><small>Seller: ABC Traders</small></div>
+                    <div><button class="btn btn-primary" style="padding:8px 12px;margin-right:8px;">✓
+                            Approve</button><button class="btn btn-secondary" style="padding:8px 12px;">✕
+                            Reject</button></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mandi Prices Tab -->
+        <div id="prices-tab" class="tab-content" style="display:none;">
+            <h3 style="margin-bottom:var(--spacing-md);">Today's Mandi Prices (₹/kg)</h3>
+            <div class="card">
+                <div class="price-row"><span>📦 Cardboard</span><input type="number" class="price-input" value="10">
+                </div>
+                <div class="price-row"><span>📄 Paper</span><input type="number" class="price-input" value="12"></div>
+                <div class="price-row"><span>♳ PET Plastic</span><input type="number" class="price-input" value="25">
+                </div>
+                <div class="price-row"><span>🔩 Iron</span><input type="number" class="price-input" value="28"></div>
+                <div class="price-row"><span>🥈 Aluminium</span><input type="number" class="price-input" value="95">
+                </div>
+                <div class="price-row"><span>🔌 Copper</span><input type="number" class="price-input" value="450"></div>
+                <div style="padding:var(--spacing-md);text-align:right;"><button class="btn btn-primary">💾 Save
+                        Prices</button></div>
+            </div>
+        </div>
+
+        <!-- Verification Tab -->
+        <div id="verify-tab" class="tab-content" style="display:none;">
+            <h3 style="margin-bottom:var(--spacing-md);">Pending Verifications</h3>
+            <div class="verify-item">
+                <div><strong>Sharma Scrap Center</strong><br><small>GST: 29ABCDE1234F1Z5 | Revenue: ₹1,25,000</small>
+                </div>
+                <button class="btn btn-primary" style="padding:8px 16px;">✓ Verify</button>
+            </div>
+            <div class="verify-item">
+                <div><strong>Kumar Metal Works</strong><br><small>Trade License: KMW/2024/001 | Revenue: ₹85,000</small>
+                </div>
+                <button class="btn btn-primary" style="padding:8px 16px;">✓ Verify</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab + '-tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
