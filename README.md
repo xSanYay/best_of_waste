@@ -1,4 +1,9 @@
 A marketplace to empower local Scrappers.
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/2cd8e40e-cadc-4060-88a1-b64c6ce596fc" />
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/628487f1-a4fa-428f-9a34-108fe7bc86a9" />
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/80bf6369-2298-4ff5-b51f-a367a21ef99f" />
+<img width="1863" height="930" alt="image" src="https://github.com/user-attachments/assets/feca928b-730f-49c0-8cbf-b06910e41fea" />
+
+Certification
+<img width="1863" height="930" alt="image" src="https://github.com/user-attachments/assets/2cab9241-9875-47a2-8eb1-07b3c3210fa3" />
+
+Seller interface
+<img width="1863" height="930" alt="image" src="https://github.com/user-attachments/assets/81eb27ed-474f-4638-ad9b-f0d122b71ab1" />
+
