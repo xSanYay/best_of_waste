@@ -91,6 +91,9 @@ class GeminiService:
     def _parse_response(self, response_text: str) -> Dict[str, Any]:
         """Parse and validate the Gemini response"""
         try:
+            # Debug: Print raw response
+            print(f"Gemini Raw Response: {response_text}")
+
             # Try to extract JSON from response
             # Sometimes Gemini wraps it in markdown code blocks
             json_match = re.search(r'\{[\s\S]*\}', response_text)
@@ -99,9 +102,37 @@ class GeminiService:
             else:
                 result = json.loads(response_text)
             
+            # Normalize material type (Handle case sensitivity and mapping)
+            raw_type = result.get("material_type", "mixed").lower().strip()
+            
+            # Map common AI variations to Enum values
+            type_mapping = {
+                "pet": "plastic_pet",
+                "hdpe": "plastic_hdpe",
+                "plastic": "plastic_mixed",
+                "paper": "paper",
+                "cardboard": "cardboard",
+                "iron": "iron",
+                "steel": "steel",
+                "aluminum": "aluminium", # Handle spelling
+                "aluminium": "aluminium",
+                "copper": "copper",
+                "brass": "brass",
+                "glass": "glass",
+                "electronic": "e_waste",
+                "ewaste": "e_waste",
+                "e-waste": "e_waste"
+            }
+            
+            material_type = type_mapping.get(raw_type, raw_type)
+            
+            # Validate against known keys if needed, or fallback to mixed
+            if material_type not in type_mapping.values() and material_type not in ["mixed", "paper", "cardboard", "plastic_pet", "plastic_hdpe", "plastic_mixed", "iron", "steel", "aluminium", "copper", "brass", "glass", "e_waste"]:
+                material_type = "mixed"
+
             # Validate and normalize
             return {
-                "material_type": result.get("material_type", "mixed"),
+                "material_type": material_type,
                 "material_name": result.get("material_name", "Unknown Material"),
                 "quality_grade": max(1, min(10, int(result.get("quality_grade", 5)))),
                 "confidence": max(0.0, min(1.0, float(result.get("confidence", 0.7)))),
